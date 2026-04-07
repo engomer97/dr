@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>د. كريم نور | Dr. Kareem Nour - عيادة متطورة</title>
+  <!-- Google Fonts - Arabic + English -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Flatpickr for modern calendar UI -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <!-- Three.js -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.128.0/build/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', 'Cairo', sans-serif;
+      background-color: #050a0f;
+      color: #eef2f8;
+      scroll-behavior: smooth;
+      line-height: 1.5;
+    }
+
+    /* RTL & LTR handling - default RTL for Arabic, but we use dir=rtl on html */
+    .lang-en {
+      font-family: 'Inter', 'Cairo', sans-serif;
+    }
+    
+    /* toggle button */
+    .lang-toggle {
+      background: rgba(30, 50, 70, 0.8);
+      border: 1px solid #3f8ec7;
+      border-radius: 40px;
+      padding: 6px 16px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: #cbe5fe;
+      transition: 0.2s;
+      margin-left: 20px;
+    }
+    .lang-toggle:hover {
+      background: #2c4c66;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track { background: #11181f; }
+    ::-webkit-scrollbar-thumb { background: #2c4b6e; border-radius: 10px; }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 32px;
+    }
+
+    section {
+      padding: 80px 0;
+      border-bottom: 1px solid rgba(60, 80, 100, 0.25);
+    }
+
+    h2 {
+      font-size: 2.5rem;
+      font-weight: 600;
+      margin-bottom: 48px;
+      text-align: center;
+      background: linear-gradient(135deg, #ffffff, #9ab3d0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Glassmorphism */
+    .service-card, .testimonial-card, .appointment-wrapper {
+      background: rgba(15, 25, 35, 0.75);
+      backdrop-filter: blur(2px);
+      border: 1px solid rgba(70, 100, 130, 0.3);
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5);
+      transition: all 0.3s ease;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      background: rgba(3, 8, 12, 0.94);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(80, 120, 150, 0.3);
+    }
+    .nav-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .logo {
+      font-weight: 700;
+      font-size: 1.7rem;
+      background: linear-gradient(125deg, #ffffff, #7aa9d0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      align-items: center;
+    }
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 500;
+      color: #ccdeee;
+      transition: 0.2s;
+    }
+    .nav-links a:hover { color: white; }
+
+    /* Hero */
+    .hero-grid {
+      display: flex;
+      align-items: center;
+      gap: 48px;
+      flex-wrap: wrap;
+    }
+    .hero-content { flex: 1; }
+    .hero-badge {
+      background: rgba(30, 60, 90, 0.7);
+      display: inline-block;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #b8defa;
+      margin-bottom: 20px;
+      border-left: 3px solid #3f8ec7;
+    }
+    .hero-content h1 { font-size: 3.2rem; font-weight: 700; color: white; margin-bottom: 16px; }
+    .specialty { font-size: 1.4rem; font-weight: 500; color: #7fbbf0; margin-bottom: 16px; }
+    .tagline { font-size: 1.2rem; color: #b8ccdf; margin-bottom: 32px; }
+    .btn-group { display: flex; gap: 18px; flex-wrap: wrap; }
+    .btn-primary {
+      background: #1e2f3c; border: 1px solid #3c7aa3; padding: 12px 28px; border-radius: 40px;
+      font-weight: 600; color: white; cursor: pointer; transition: 0.25s;
+    }
+    .btn-primary:hover { background: #2c4c66; transform: translateY(-3px); }
+    .btn-outline {
+      background: transparent; border: 1.5px solid #3f8ec7; padding: 12px 28px;
+      border-radius: 40px; font-weight: 600; color: #cbe5fe; cursor: pointer;
+    }
+    .btn-outline:hover { background: rgba(63,142,199,0.15); transform: translateY(-3px); }
+
+    .hero-3d {
+      flex: 1; height: 460px; border-radius: 36px; background: #01060a;
+      box-shadow: 0 20px 30px -8px black, inset 0 0 0 1px rgba(70,130,180,0.2);
+    }
+    #three-canvas { width: 100%; height: 100%; border-radius: 36px; display: block; }
+
+    .about-grid { display: flex; gap: 48px; align-items: center; flex-wrap: wrap; }
+    .about-image img { width: 100%; max-width: 320px; border-radius: 40px; border: 1px solid #2f5670; }
+    .exp-item { background: #0f1e2a; padding: 10px 18px; border-radius: 60px; color: #b3defa; border-left: 3px solid #4080b0; display: inline-block; margin: 5px; }
+    .cert-list li { margin-bottom: 12px; display: flex; align-items: center; gap: 12px; }
+    .services-grid, .reviews-grid { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; }
+    .service-card {
+      flex: 1; min-width: 240px; padding: 36px 24px; text-align: center; border-radius: 32px;
+      transition: transform 0.3s;
+    }
+    .service-card:hover { transform: translateY(-10px); background: rgba(20, 40, 55, 0.9); }
+    .service-icon { font-size: 3rem; background: #07131c; padding: 20px; border-radius: 50%; display: inline-block; margin-bottom: 20px; }
+    .appointment-wrapper { max-width: 720px; margin: 0 auto; padding: 40px; border-radius: 40px; }
+    .form-group input, .flatpickr-input { background: #0a141f; border: 1px solid #2f556e; color: white; padding: 14px 18px; border-radius: 30px; width: 100%; }
+    .submit-btn { background: #1b394f; width: 100%; padding: 14px; border-radius: 40px; font-weight: bold; color: white; }
+    .submit-btn:hover { background: #2a577a; }
+    .testimonial-card { padding: 28px; border-radius: 28px; flex: 1; min-width: 260px; }
+    .stars { color: #e6b422; margin-bottom: 16px; }
+    .contact-detail { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+    .contact-detail i { background: #0f202c; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 60px; color: #78b5e2; }
+    .map-placeholder { background: #07131e; border-radius: 28px; height: 240px; display: flex; align-items: center; justify-content: center; border: 1px solid #2e6080; }
+    .working-hours { background: #0e1c28; padding: 20px; border-radius: 28px; }
+    footer { text-align: center; padding: 32px; color: #7b97b0; }
+    @media (max-width: 768px) { .hero-content h1 { font-size: 2.2rem; } .hero-3d { height: 340px; } }
+    
+    /* bilingual dynamic hide/show classes */
+    .ar-content { display: block; }
+    .en-content { display: none; }
+    body.lang-active-en .ar-content { display: none; }
+    body.lang-active-en .en-content { display: block; }
+    body.lang-active-en .nav-links a[data-lang-link] { /* fine */ }
+    /* for elements with both versions */
+    [data-lang-ar] { display: block; }
+    body.lang-active-en [data-lang-ar] { display: none; }
+    body.lang-active-en [data-lang-en] { display: block; }
+    [data-lang-en] { display: none; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="container nav-container">
+    <div class="logo"><span data-lang-ar>د. كريم نور</span><span data-lang-en>Dr. Kareem Nour</span></div>
+    <div style="display: flex; align-items: center;">
+      <div class="nav-links">
+        <a href="#home" data-lang-ar data-lang-link>الرئيسية</a><a href="#home" data-lang-en data-lang-link>Home</a>
+        <a href="#about" data-lang-ar data-lang-link>عن الطبيب</a><a href="#about" data-lang-en data-lang-link>About</a>
+        <a href="#services" data-lang-ar data-lang-link>الخدمات</a><a href="#services" data-lang-en data-lang-link>Services</a>
+        <a href="#appointment" data-lang-ar data-lang-link>حجز موعد</a><a href="#appointment" data-lang-en data-lang-link>Booking</a>
+        <a href="#reviews" data-lang-ar data-lang-link>آراء المرضى</a><a href="#reviews" data-lang-en data-lang-link>Reviews</a>
+        <a href="#contact" data-lang-ar data-lang-link>اتصل بنا</a><a href="#contact" data-lang-en data-lang-link>Contact</a>
+      </div>
+      <button id="langSwitcher" class="lang-toggle">English / العربية</button>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <!-- Hero section bilingual -->
+  <section id="home" class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="hero-badge"><i class="fas fa-microscope"></i> <span data-lang-ar>التميز في الطب</span><span data-lang-en>Excellence in Medicine</span></div>
+        <h1><span data-lang-ar>د. كريم نور</span><span data-lang-en>Dr. Kareem Nour</span></h1>
+        <div class="specialty"><span data-lang-ar>استشاري أمراض القلب التداخلية والطب الدقيق</span><span data-lang-en>Interventional Cardiology & Precision Health</span></div>
+        <div class="tagline"><span data-lang-ar>تشخيص ثلاثي الأبعاد، نهج إنساني. قلبك في أيدٍ أمينة.</span><span data-lang-en>Cutting-edge 3D diagnostics, human-first approach. Your heart, our mission.</span></div>
+        <div class="btn-group">
+          <a href="#appointment" class="btn-primary"><i class="fas fa-calendar-plus"></i> <span data-lang-ar>احجز موعدك</span><span data-lang-en>Book Appointment</span></a>
+          <a href="#about" class="btn-outline"><span data-lang-ar>السيرة المهنية</span><span data-lang-en>Credentials</span></a>
+        </div>
+      </div>
+      <div class="hero-3d" id="canvas-container"><canvas id="three-canvas"></canvas></div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about">
+    <div class="container"><h2><span data-lang-ar>عن الدكتور كريم نور</span><span data-lang-en>About Dr. Kareem Nour</span></h2>
+      <div class="about-grid">
+        <div class="about-image"><img src="https://placehold.co/600x600/0f1c26/8ab9e0?text=Dr.+Kareem+Nour" alt="Dr. Kareem"></div>
+        <div class="about-text">
+          <p data-lang-ar style="font-size:1.1rem;">يتمتع الدكتور كريم بخبرة تزيد عن 18 عامًا في أمراض القلب التداخلية، وأجرى أكثر من 4500 تداخل ناجح باستخدام التصوير ثلاثي الأبعاد.</p>
+          <p data-lang-en style="font-size:1.1rem;">With 18+ years of experience, Dr. Kareem is a pioneer in minimally invasive cardiac procedures and hybrid imaging, with over 4,500 interventions.</p>
+          <div style="display:flex; gap:16px; flex-wrap:wrap; margin:24px 0">
+            <span class="exp-item"><i class="fas fa-clock"></i> <span data-lang-ar>18+ سنة خبرة</span><span data-lang-en>18+ Years Exp.</span></span>
+            <span class="exp-item"><i class="fas fa-certificate"></i> <span data-lang-ar>هارفارد trained</span><span data-lang-en>Harvard Trained</span></span>
+          </div>
+          <ul class="cert-list">
+            <li><i class="fas fa-check-circle"></i> <span data-lang-ar>زمالة الكلية الأمريكية لأمراض القلب</span><span data-lang-en>Fellow of American College of Cardiology</span></li>
+            <li><i class="fas fa-check-circle"></i> <span data-lang-ar>شهادة متقدمة في التصوير ثلاثي الأبعاد</span><span data-lang-en>Certified in Advanced 3D Imaging</span></li>
+            <li><i class="fas fa-check-circle"></i> <span data-lang-ar>جائزة الابتكار في أمراض القلب 2024</span><span data-lang-en>Innovation Award in Cardiology 2024</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section id="services">
+    <div class="container"><h2><span data-lang-ar>خدمات طبية متقدمة</span><span data-lang-en>Advanced Medical Services</span></h2>
+      <div class="services-grid">
+        <div class="service-card"><div class="service-icon"><i class="fas fa-notes-medical"></i></div><h3 data-lang-ar>استشارة متعمقة</h3><h3 data-lang-en>Deep Consultation</h3><p data-lang-ar>تقييم شامل للمخاطر القلبية والتمثيل الغذائي.</p><p data-lang-en>Full cardio metabolic risk assessment & genetic profiling.</p></div>
+        <div class="service-card"><div class="service-icon"><i class="fas fa-scan"></i></div><h3 data-lang-ar>تشخيص ثلاثي الأبعاد</h3><h3 data-lang-en>3D Diagnosis</h3><p data-lang-ar>تخطيط صدى القلب ثلاثي الأبعاد والتصوير المقطعي.</p><p data-lang-en>State-of-the-art 3D echocardiography and CT angiography.</p></div>
+        <div class="service-card"><div class="service-icon"><i class="fas fa-heartbeat"></i></div><h3 data-lang-ar>علاج تداخلي</h3><h3 data-lang-en>Interventional Treatment</h3><p data-lang-ar>قسطرة متطورة ورعاية لاحقة مخصصة.</p><p data-lang-en>Minimally invasive stenting & post-op rehab plans.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Appointment Booking -->
+  <section id="appointment">
+    <div class="container"><h2><span data-lang-ar>حجز موعدك</span><span data-lang-en>Book an Appointment</span></h2>
+      <div class="appointment-wrapper"><form id="bookingForm">
+        <div class="form-group"><label><i class="fas fa-user-md"></i> <span data-lang-ar>الاسم الكامل</span><span data-lang-en>Full Name</span></label><input type="text" id="name" placeholder="例: Ahmed / يوسف" required></div>
+        <div class="form-group"><label><i class="fas fa-mobile-alt"></i> <span data-lang-ar>رقم الهاتف</span><span data-lang-en>Phone</span></label><input type="tel" id="phone" placeholder="+966 5X XXX XXXX" required></div>
+        <div class="form-group"><label><i class="fas fa-calendar-week"></i> <span data-lang-ar>التاريخ المفضل</span><span data-lang-en>Preferred Date</span></label><input type="text" id="datepicker" placeholder="Select date" class="flatpickr-input" readonly></div>
+        <div class="form-group"><label><i class="fas fa-hourglass-half"></i> <span data-lang-ar>الوقت</span><span data-lang-en>Time</span></label><input type="time" id="time" step="900" value="11:00"></div>
+        <button type="submit" class="submit-btn"><span data-lang-ar>تأكيد الحجز</span><span data-lang-en>Confirm Booking</span> <i class="fas fa-arrow-right"></i></button>
+        <div id="form-feedback" style="margin-top:20px; text-align:center;"></div>
+      </form></div>
+    </div>
+  </section>
+
+  <!-- Reviews -->
+  <section id="reviews">
+    <div class="container"><h2><span data-lang-ar>آراء المرضى</span><span data-lang-en>Patient Reviews</span></h2>
+      <div class="reviews-grid">
+        <div class="testimonial-card"><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><p class="review-text" data-lang-ar>“د. كريم أنقذ حياة والدي. استخدامه للنماذج ثلاثية الأبعاد جعل كل شيء واضحًا.”</p><p class="review-text" data-lang-en>“Dr. Kareem saved my father’s life. His use of 3D models made everything understandable.”</p><div class="patient-name">— Sarah A.</div></div>
+        <div class="testimonial-card"><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star-half-alt"></i></div><p class="review-text" data-lang-ar>“عيادة متطورة وجو احترافي، أفضل طبيب قلب استشرته.”</p><p class="review-text" data-lang-en>“Cutting-edge clinic, professional atmosphere. The best cardiologist I've met.”</p><div class="patient-name">— Tariq N.</div></div>
+        <div class="testimonial-card"><div class="stars"><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i></div><p class="review-text" data-lang-ar>“تشخيص دقيق جدًا واهتمام لا يوصف. نظام الحجز سلس.”</p><p class="review-text" data-lang-en>“Incredibly precise diagnosis, seamless booking system. Highly recommended.”</p><div class="patient-name">— Layla K.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section id="contact">
+    <div class="container"><h2><span data-lang-ar>تواصل معنا</span><span data-lang-en>Contact Us</span></h2>
+      <div class="contact-grid" style="display: flex; gap:40px; flex-wrap:wrap;">
+        <div class="contact-info">
+          <div class="contact-detail"><i class="fas fa-phone-alt"></i> <span>+966 11 490 3300</span></div>
+          <div class="contact-detail"><i class="fas fa-envelope"></i> <span>care@drkareemnour.com</span></div>
+          <div class="contact-detail"><i class="fas fa-map-pin"></i> <span data-lang-ar>طريق الملك فهد، الرياض</span><span data-lang-en>King Fahad Road, Riyadh</span></div>
+          <div class="working-hours"><i class="far fa-calendar-alt"></i> <strong data-lang-ar>ساعات العمل</strong><strong data-lang-en>Working Hours</strong><br><span data-lang-ar>الاثنين-الخميس: 8:30 ص - 6 م<br>الجمعة: 2 م - 6 م</span><span data-lang-en>Mon-Thu: 8:30AM–6PM<br>Fri: 2PM–6PM</span></div>
+        </div>
+        <div class="map-placeholder"><i class="fas fa-map-marked-alt" style="font-size: 2rem; margin-left: 12px;"></i> <span data-lang-ar>خريطة تفاعلية - البرج الطبي</span><span data-lang-en>Interactive Map - Medical Tower</span></div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><span data-lang-ar>© 2025 د. كريم نور - الرعاية القلبية الدقيقة</span><span data-lang-en>© 2025 Dr. Kareem Nour — Precision Cardiac Care</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script type="module">
+  import * as THREE from 'three';
+  const container = document.getElementById('canvas-container');
+  const canvas = document.getElementById('three-canvas');
+  let width = container.clientWidth, height = container.clientHeight;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x03070c); scene.fog = new THREE.FogExp2(0x03070c, 0.012);
+  const camera = new THREE.PerspectiveCamera(42, width/height, 0.1, 1000);
+  camera.position.set(2.2, 1.9, 4.2); camera.lookAt(0,0.9,0);
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: false, antialias: true });
+  renderer.setSize(width, height); renderer.shadowMap.enabled = true;
+  const ambientLight = new THREE.AmbientLight(0x11181f,0.65); scene.add(ambientLight);
+  const keyLight = new THREE.DirectionalLight(0xd0eaff,1.2); keyLight.position.set(2,4,2.5); scene.add(keyLight);
+  const fillLight = new THREE.PointLight(0x4f7da3,0.45); fillLight.position.set(1,2,3); scene.add(fillLight);
+  const rimLight = new THREE.PointLight(0x9bc2e8,0.5); rimLight.position.set(-1.5,1.8,-2); scene.add(rimLight);
+  const torsoGeo = new THREE.CylinderGeometry(0.58,0.62,1.25,32); const torsoMat = new THREE.MeshStandardMaterial({ color:0x111e28, roughness:0.35 });
+  const torso = new THREE.Mesh(torsoGeo,torsoMat); torso.position.y=0.2; scene.add(torso);
+  const headGeo = new THREE.SphereGeometry(0.48,64,64); const headMat = new THREE.MeshStandardMaterial({ color:0xd9c2a7 });
+  const head = new THREE.Mesh(headGeo,headMat); head.position.y=0.98; scene.add(head);
+  const eyeMat = new THREE.MeshStandardMaterial({ color:0x5f9ed6 });
+  const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.09,32,32),eyeMat); leftEye.position.set(-0.17,1.12,0.48);
+  const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.09,32,32),eyeMat); rightEye.position.set(0.17,1.12,0.48);
+  scene.add(leftEye); scene.add(rightEye);
+  const particleCount = 180; const particleGeo = new THREE.BufferGeometry(); const positions = new Float32Array(particleCount*3);
+  for(let i=0;i<particleCount;i++){ positions[i*3]=(Math.random()-0.5)*5.5; positions[i*3+1]=Math.random()*2.8; positions[i*3+2]=(Math.random()-0.5)*4.5-1; }
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions,3));
+  const particles = new THREE.Points(particleGeo, new THREE.PointsMaterial({ color:0x3f789e, size:0.035, transparent:true, opacity:0.45 }));
+  scene.add(particles);
+  function animate(){ requestAnimationFrame(animate); head.rotation.y = Math.sin(Date.now()*0.002*0.6)*0.04; particles.rotation.y+=0.0015; renderer.render(scene,camera); }
+  animate();
+  window.addEventListener('resize',()=>{ const w=container.clientWidth, h=container.clientHeight; camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h); });
+  setTimeout(()=>{ const w=container.clientWidth, h=container.clientHeight; camera.aspect=w/h; camera.updateProjectionMatrix(); renderer.setSize(w,h); },100);
+</script>
+<script>
+  flatpickr("#datepicker", { dateFormat: "Y-m-d", minDate: "today", altInput: true, altFormat: "F j, Y", theme: "dark" });
+  const form = document.getElementById('bookingForm');
+  const feedback = document.getElementById('form-feedback');
+  form.addEventListener('submit', (e) => { e.preventDefault();
+    const name = document.getElementById('name').value.trim(), phone = document.getElementById('phone').value.trim(), date = document.getElementById('datepicker').value, time = document.getElementById('time').value;
+    if(!name || !phone || !date || !time) { feedback.innerHTML = '<span style="color:#e6a177;">الرجاء ملء جميع الحقول / Please fill all fields</span>'; return; }
+    feedback.innerHTML = `<span style="color:#9ac8f0;">✓ تم استلام طلبكم، سيتصل بكم فريق الدكتور كريم لتأكيد الموعد / Dr. Kareem's team will contact ${name} to confirm on ${date} at ${time}.</span>`;
+    form.reset(); document.getElementById('datepicker').value = '';
+  });
+  // bilingual switcher
+  const switcher = document.getElementById('langSwitcher');
+  let currentLang = 'ar';
+  function setLanguage(lang) {
+    if(lang === 'en') document.body.classList.add('lang-active-en');
+    else document.body.classList.remove('lang-active-en');
+    currentLang = lang;
+    switcher.innerHTML = (lang === 'ar') ? 'English / العربية' : 'العربية / English';
+  }
+  switcher.addEventListener('click', () => { setLanguage(currentLang === 'ar' ? 'en' : 'ar'); });
+  setLanguage('ar');
+  document.querySelectorAll('.nav-links a, .btn-primary, .btn-outline').forEach(anchor => {
+    anchor.addEventListener('click', function(e) { const href = this.getAttribute('href'); if(href && href.startsWith('#')) { e.preventDefault(); document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' }); } });
+  });
+</script>
+</body>
+</html>
